@@ -501,7 +501,7 @@ document.getElementById("steps").innerHTML = [
 const RV_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSew77Fou2UT2ywOchiBwOg8QWz6lUS7ys16jlrgbAaiSUWvbA/formResponse";
 const RV_E = {name:"entry.1375993663", org:"entry.954270937", course:"entry.1502992625", rating:"entry.868124444", text:"entry.922289459"};
 const RV_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vStwWde-vHSg96BpqHtLe2frfcUNt2JxVSp4smMc5RZJGfP_30g6JD6nMQhgYj4FLmXRSC74178a-9W/pub?gid=1028590223&single=true&output=csv";
-const RV_SEED = [{name:"Khalid Saeed", course:"", rating:5, text:"استاذة أسرار رائعة في إيصال المعلومة وأمانتها في التطبيق لي ولبقية الزملاء .. شاكر لك"},{name:"نهى", course:"", rating:5, text:"عجبتني الورشة جداً، واستفدت كثير في أتمتة أعمالي."}];
+const RV_SEED = [{name:"منال الجدعاني", course:"", rating:5, text:"أستاذة اسرار لاتصفك الكلمات .. شكرا لك وعلى اسلوبك في العطاء حتى بعد الدورة وانتهاءها عطاءك لم يقل"},{name:"Khalid Saeed", course:"", rating:5, text:"استاذة أسرار رائعة في إيصال المعلومة وأمانتها في التطبيق لي ولبقية الزملاء .. شاكر لك"},{name:"نهى", course:"", rating:5, text:"عجبتني الورشة جداً، واستفدت كثير في أتمتة أعمالي."}];
 const esc2 = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const starsHtml = n => { n = Math.max(0, Math.min(5, Math.round(+n || 0))); return `<span class="stars" aria-label="${n} من 5">${"★".repeat(n)}<i>${"★".repeat(5-n)}</i></span>`; };
 const parseCSV = t => { const rows=[]; let r=[], f="", q=false;
@@ -515,7 +515,7 @@ const renderRv = list => {
   rvList.style.display="";
   rvList.innerHTML = list.map(r => `<article class="rv-card">${+r.rating>0?starsHtml(r.rating):""}<p>${esc2(r.text)}</p><div class="who"><b>${esc2(r.name)}</b>${esc2(r.course||"")}</div></article>`).join("");
   const rated = list.filter(r => +r.rating > 0), avg = rated.reduce((a,r)=>a+(+r.rating),0)/(rated.length||1);
-  rvAvg.innerHTML = rated.length ? `<b>${avg.toFixed(1)}</b><div>${starsHtml(avg)}<small>من ${rated.length} ${rated.length>2&&rated.length<11?"تقييمات":"تقييم"}</small></div>` : "";
+  rvAvg.innerHTML = rated.length ? `<b>${avg.toFixed(1)}</b><div>${starsHtml(avg)}<small>من ${rated.length===2?"تقييمين":rated.length+" "+(rated.length>2&&rated.length<11?"تقييمات":"تقييم")}</small></div>` : "";
 };
 renderRv(RV_SEED);
 fetch(RV_CSV).then(r => r.ok ? r.text() : "").then(t => {
