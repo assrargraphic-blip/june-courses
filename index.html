@@ -129,7 +129,7 @@ header.solid{background:var(--sand);color:var(--ink);top:0;box-shadow:0 1px 0 va
 .rv-avg small{display:block;font-size:13px;opacity:.65}
 .stars{color:var(--olive);letter-spacing:2px;font-size:18px;direction:ltr;display:inline-block}
 .stars i{font-style:normal;opacity:.25}
-.rv-list{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,1fr);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.rv-list{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,380px);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
 .rv-card{scroll-snap-align:start;background:var(--cream);border:1px solid var(--line);padding:30px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .rv-card p{font-size:15px;flex:1}
 .rv-card .who{font-size:13px;opacity:.7;border-top:1px solid var(--line);padding-top:12px}
@@ -164,12 +164,11 @@ header.solid{background:var(--sand);color:var(--ink);top:0;box-shadow:0 1px 0 va
   <form class="rv-form" id="rvForm">
     <h3>شاركنا رأيك في الورشة</h3>
     <label>الاسم<input id="rvName" required maxlength="60" autocomplete="name"></label>
-    <label>الجهة أو جهة العمل<input id="rvOrg" maxlength="80"></label>
     <label>الورشة اللي حضرتها<select id="rvCourse"></select></label>
     <label>التقييم<div class="pick" id="rvPick"></div></label>
     <label class="full">رأيك<textarea id="rvText" required maxlength="600"></textarea></label>
     <button class="btn full" type="submit" id="rvSend">أرسل التقييم</button>
-    <p class="full" style="font-size:12px;opacity:.6">يظهر رأيك في الموقع باسمك وجهتك بعد المراجعة.</p>
+    <p class="full" style="font-size:12px;opacity:.6">يظهر رأيك في الموقع باسمك بعد المراجعة.</p>
     <div class="rv-msg" id="rvMsg"></div>
   </form>
 </div></section>
@@ -502,7 +501,7 @@ document.getElementById("steps").innerHTML = [
 const RV_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSew77Fou2UT2ywOchiBwOg8QWz6lUS7ys16jlrgbAaiSUWvbA/formResponse";
 const RV_E = {name:"entry.1375993663", org:"entry.954270937", course:"entry.1502992625", rating:"entry.868124444", text:"entry.922289459"};
 const RV_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vStwWde-vHSg96BpqHtLe2frfcUNt2JxVSp4smMc5RZJGfP_30g6JD6nMQhgYj4FLmXRSC74178a-9W/pub?gid=1028590223&single=true&output=csv";
-const RV_SEED = [];
+const RV_SEED = [{name:"نهى", course:"", rating:0, text:"عجبتني الورشة جداً، واستفدت كثير في أتمتة أعمالي."}];
 const esc2 = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const starsHtml = n => { n = Math.max(0, Math.min(5, Math.round(+n || 0))); return `<span class="stars" aria-label="${n} من 5">${"★".repeat(n)}<i>${"★".repeat(5-n)}</i></span>`; };
 const parseCSV = t => { const rows=[]; let r=[], f="", q=false;
@@ -514,7 +513,7 @@ const rvList = document.getElementById("rvList"), rvAvg = document.getElementByI
 const renderRv = list => {
   if (!list.length) { rvList.style.display="block"; rvList.innerHTML = `<div class="rv-empty">كن أول من يشاركنا رأيه في الورشة.</div>`; rvAvg.innerHTML=""; return; }
   rvList.style.display="";
-  rvList.innerHTML = list.map(r => `<article class="rv-card">${starsHtml(r.rating)}<p>${esc2(r.text)}</p><div class="who"><b>${esc2(r.name)}</b>${esc2([r.org, r.course].filter(Boolean).join(" · "))}</div></article>`).join("");
+  rvList.innerHTML = list.map(r => `<article class="rv-card">${+r.rating>0?starsHtml(r.rating):""}<p>${esc2(r.text)}</p><div class="who"><b>${esc2(r.name)}</b>${esc2(r.course||"")}</div></article>`).join("");
   const rated = list.filter(r => +r.rating > 0), avg = rated.reduce((a,r)=>a+(+r.rating),0)/(rated.length||1);
   rvAvg.innerHTML = rated.length ? `<b>${avg.toFixed(1)}</b><div>${starsHtml(avg)}<small>من ${rated.length} ${rated.length>2&&rated.length<11?"تقييمات":"تقييم"}</small></div>` : "";
 };
@@ -536,7 +535,7 @@ rvForm.addEventListener("submit", e => {
   e.preventDefault();
   const v = id => document.getElementById(id).value.trim();
   const fd = new URLSearchParams();
-  fd.append(RV_E.name, v("rvName")); fd.append(RV_E.org, v("rvOrg")); fd.append(RV_E.course, v("rvCourse")); fd.append(RV_E.rating, String(rvRating)); fd.append(RV_E.text, v("rvText"));
+  fd.append(RV_E.name, v("rvName")); fd.append(RV_E.course, v("rvCourse")); fd.append(RV_E.rating, String(rvRating)); fd.append(RV_E.text, v("rvText"));
   const btn = document.getElementById("rvSend"); btn.disabled = true;
   fetch(RV_FORM, {method:"POST", mode:"no-cors", body:fd}).then(() => {
     rvMsg.style.display = "block"; rvMsg.textContent = "شكراً لك! وصلنا تقييمك، وبيظهر في الموقع بعد المراجعة.";
